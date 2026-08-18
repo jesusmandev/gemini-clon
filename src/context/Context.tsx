@@ -62,35 +62,60 @@ const ContextProvider = ({ children }: { children: ReactNode }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const [apiKey, setApiKey] = useState(() => {
-    return localStorage.getItem("gemini_api_key") || "";
+    try {
+      return localStorage.getItem("gemini_api_key") || "";
+    } catch {
+      return "";
+    }
   });
   
   const abortControllerRef = useRef<AbortController | null>(null);
   
   const [chats, setChats] = useState<Chat[]>(() => {
-    const saved = localStorage.getItem("gemini_chats");
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem("gemini_chats");
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      console.error("Error reading chats from localStorage:", e);
+      return [];
+    }
   });
   
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   
   const [theme, setThemeState] = useState<'dark' | 'light'>(() => {
-    return (localStorage.getItem("gemini_theme") as 'dark' | 'light') || 'dark';
+    try {
+      return (localStorage.getItem("gemini_theme") as 'dark' | 'light') || 'dark';
+    } catch {
+      return 'dark';
+    }
   });
 
   const [selectedModel, setSelectedModel] = useState<"gemini-2.5-flash" | "gemini-2.5-pro">("gemini-2.5-flash");
 
   useEffect(() => {
-    localStorage.setItem("gemini_chats", JSON.stringify(chats));
+    try {
+      localStorage.setItem("gemini_chats", JSON.stringify(chats));
+    } catch (e) {
+      console.error("Error saving chats to localStorage:", e);
+    }
   }, [chats]);
 
   useEffect(() => {
-    localStorage.setItem("gemini_theme", theme);
+    try {
+      localStorage.setItem("gemini_theme", theme);
+    } catch (e) {
+      console.error("Error saving theme to localStorage:", e);
+    }
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
   useEffect(() => {
-    localStorage.setItem("gemini_api_key", apiKey);
+    try {
+      localStorage.setItem("gemini_api_key", apiKey);
+    } catch (e) {
+      console.error("Error saving api key to localStorage:", e);
+    }
   }, [apiKey]);
 
   const newChat = useCallback(() => {
